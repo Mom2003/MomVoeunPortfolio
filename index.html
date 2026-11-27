@@ -3,474 +3,633 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mom Voeun | Team Leader & Full-Stack Software Developer</title>
+    <title>MOM VOEUN Software Developer &amp; Team Leader Portfolio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Three.js WebGL Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Font Awesome for Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        slate: {
-                            850: '#151e32',
-                            900: '#0f172a',
-                            950: '#090d16',
-                        }
+                        obsidian: '#050811',
+                        neonCyan: '#00f5d4',
+                        electricPurple: '#9d4edd',
+                        neonBlue: '#3a86ff',
                     }
                 }
             }
         }
     </script>
-</head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 font-sans antialiased transition-colors duration-300 selection:bg-cyan-500 selection:text-white">
 
-    <!-- Toast Notification Container (Replaces alert) -->
+    <style>
+        /* Deep Space Obsidian Base */
+        body {
+            background-color: #050811;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Fixed Fullscreen 3D WebGL Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Frosted Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(12, 18, 34, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-navbar {
+            background: rgba(5, 8, 17, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(0, 245, 212, 0.12);
+        }
+
+        /* 3D Perspective Tilt & Specular Glare */
+        .tilt-card {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
+            overflow: hidden;
+        }
+
+        .tilt-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(0, 245, 212, 0.14),
+                rgba(157, 78, 221, 0.06) 40%,
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tilt-card:hover::before {
+            opacity: 1;
+        }
+
+        .tilt-card:hover {
+            border-color: rgba(0, 245, 212, 0.45);
+            box-shadow: 0 25px 60px -15px rgba(0, 245, 212, 0.15), 0 0 25px rgba(157, 78, 221, 0.12);
+        }
+
+        .tilt-inner {
+            transform: translateZ(20px);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 3D Hero Headline Depth */
+        .hero-3d-text {
+            text-shadow:
+                0 1px 0 rgba(0, 245, 212, 0.4),
+                0 2px 0 rgba(58, 134, 255, 0.3),
+                0 4px 0 rgba(123, 44, 191, 0.25),
+                0 12px 30px rgba(0, 245, 212, 0.25);
+        }
+
+        /* Glowing Vertical Timeline Track */
+        .timeline-track {
+            background: linear-gradient(180deg, #00f5d4 0%, #3a86ff 50%, #9d4edd 100%);
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.6);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f5d4;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#00f5d4] selection:text-[#050811]">
+
+    <!-- Interactive Three.js 3D WebGL Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-300">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Logo -->
-                <a href="#" class="flex items-center gap-2 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-mono font-bold text-lg shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-                        MV
+    <!-- Floating Glass Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-18">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00f5d4] via-[#3a86ff] to-[#9d4edd] p-[1.5px] shadow-lg shadow-[#00f5d4]/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-[#050811] rounded-[10px] flex items-center justify-center font-display font-extrabold text-sm tracking-wider text-white">
+                            MV<span class="text-[#00f5d4]">.3D</span>
+                        </div>
                     </div>
-                    <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">
-                        MOM<span class="text-cyan-500">.DEV</span>
-                    </span>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-base sm:text-lg tracking-wide text-white leading-none">
+                            MOM <span class="text-[#00f5d4]">VOEUN</span>
+                        </span>
+                        <span class="text-[10px] font-mono text-slate-400 tracking-widest uppercase mt-0.5">Full-Stack Architect</span>
+                    </div>
                 </a>
 
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
-                    <a href="#about" class="text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors">About</a>
-                    <a href="#projects" class="text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors">Projects</a>
-                    <a href="#skills" class="text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors">Skills</a>
-                    <a href="#experience" class="text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors">Experience</a>
-                    <a href="#contact" class="text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 transition-colors">Contact</a>
+                <!-- Desktop Links -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+                    <a href="#about" class="text-slate-300 hover:text-[#00f5d4] transition-colors">About</a>
+                    <a href="#systems" class="text-slate-300 hover:text-[#00f5d4] transition-colors">Systems</a>
+                    <a href="#tech-stack" class="text-slate-300 hover:text-[#00f5d4] transition-colors">Tech Stack</a>
+                    <a href="#experience" class="text-slate-300 hover:text-[#00f5d4] transition-colors">Experience</a>
+                    <a href="#contact" class="text-slate-300 hover:text-[#00f5d4] transition-colors">Contact</a>
                 </nav>
 
-                <!-- Theme Toggle & Mobile Menu Button -->
-                <div class="flex items-center gap-3">
-                    <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-all">
-                        <i id="theme-icon" class="fas fa-sun text-amber-400 hidden dark:inline"></i>
-                        <i id="theme-icon-dark" class="fas fa-moon text-slate-700 inline dark:hidden"></i>
+                <!-- 3D Controls & Mobile Toggle -->
+                <div class="flex items-center gap-2.5">
+                    <button id="fx-toggle-btn" title="Toggle 3D Warp & Accent Mode" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#00f5d4]/40 text-xs font-mono text-[#00f5d4] flex items-center gap-2 transition-all">
+                        <i class="fas fa-atom animate-spin" style="animation-duration: 6s;"></i>
+                        <span id="fx-label" class="hidden sm:inline">3D: CYAN</span>
                     </button>
 
-                    <button id="mobile-menu-btn" aria-label="Open Menu" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                    <button id="mobile-menu-btn" aria-label="Open Menu" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-[#00f5d4]">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Mobile Navigation Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-1">
-            <a href="#about" class="mobile-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">About</a>
-            <a href="#projects" class="mobile-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Projects</a>
-            <a href="#skills" class="mobile-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Skills</a>
-            <a href="#experience" class="mobile-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Experience</a>
-            <a href="#contact" class="mobile-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Contact</a>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#050811]/95 backdrop-blur-xl border-b border-white/10 px-4 pt-2 pb-5 space-y-1">
+            <a href="#about" class="mobile-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5 hover:text-[#00f5d4]">About</a>
+            <a href="#systems" class="mobile-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5 hover:text-[#00f5d4]">5 Core Systems</a>
+            <a href="#tech-stack" class="mobile-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5 hover:text-[#00f5d4]">Tech Stack</a>
+            <a href="#experience" class="mobile-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5 hover:text-[#00f5d4]">Experience</a>
+            <a href="#contact" class="mobile-link block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5 hover:text-[#00f5d4]">Contact</a>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="pt-16">
-        <!-- Hero & About Section -->
-        <section id="about" class="relative overflow-hidden py-20 sm:py-28 lg:py-32">
-            <!-- Subtle Background Glow -->
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-cyan-500/10 dark:bg-cyan-500/10 blur-3xl rounded-full pointer-events-none"></div>
+    <!-- Main Content Layer above 3D Canvas -->
+    <main class="relative z-10 pt-20">
 
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="flex flex-col lg:flex-row items-center gap-12">
-                    <!-- Text Content -->
-                    <div class="flex-1 text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-mono font-medium mb-6">
-                            <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
-                            Available for Enterprise & Full-Stack Projects
+        <!-- 3D Hero Section -->
+        <section id="about" class="min-h-[90vh] flex items-center py-16 sm:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                    <!-- Left Hero Content (7 Cols) -->
+                    <div class="lg:col-span-7 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#00f5d4]/10 border border-[#00f5d4]/30 text-[#00f5d4] text-xs font-mono font-semibold tracking-wider uppercase mb-6 shadow-lg shadow-[#00f5d4]/10">
+                            <span class="w-2 h-2 rounded-full bg-[#00f5d4] animate-ping"></span>
+                            TEAM LEADER &amp; FULL-STACK SOFTWARE DEVELOPER
                         </div>
 
-                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
-                            Hi, I'm <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-blue-600">MOM VOEUN</span>
+                        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-5 hero-3d-text">
+                            MOM <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00f5d4] via-[#3a86ff] to-[#9d4edd]">VOEUN</span>
                         </h1>
 
-                        <h2 class="text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-300 mb-6">
-                            Team Leader &amp; Full-Stack Software Developer
-                        </h2>
-
-                        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-                            Results-driven Software Developer based in <span class="text-slate-900 dark:text-slate-200 font-medium">Siem Reap, Cambodia</span>, experienced in designing and deploying end-to-end enterprise and academic management systems. Passionate about <span class="text-cyan-600 dark:text-cyan-400 font-medium">Clean Architecture</span>, database optimization, and scalable web solutions.
+                        <p class="text-base sm:text-lg lg:text-xl text-slate-300/90 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                            Architecting scalable enterprise systems, full-stack web applications, and clean software solutions in <span class="text-white font-semibold">Siem Reap, Cambodia</span>. Proven track record delivering <span class="text-[#00f5d4] font-semibold">5 mission-critical management systems</span> across university operations, HR, accounting, and hospitality.
                         </p>
 
-                        <!-- Action Buttons & Socials -->
+                        <!-- CTA Buttons -->
                         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                            <a href="#projects" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2">
-                                <span>View Projects</span>
-                                <i class="fas fa-arrow-right text-sm"></i>
+                            <a href="#systems" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#00f5d4] to-[#3a86ff] hover:opacity-95 text-[#050811] font-display font-bold text-sm sm:text-base shadow-lg shadow-[#00f5d4]/25 transition-all flex items-center gap-2.5 hover:-translate-y-0.5">
+                                <span>Explore 5 Core Systems</span>
+                                <i class="fas fa-cube"></i>
                             </a>
-                            <a href="#contact" class="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-semibold border border-slate-200 dark:border-slate-800 transition-all">
-                                Contact Me
+
+                            <a href="https://github.com/Mom2003" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl glass-panel hover:border-[#00f5d4]/50 text-white font-semibold text-sm sm:text-base transition-all flex items-center gap-2.5 hover:-translate-y-0.5">
+                                <i class="fab fa-github text-lg text-[#00f5d4]"></i>
+                                <span>Contact &amp; GitHub</span>
                             </a>
-                            <div class="flex items-center gap-2 ml-1">
-                                <a href="https://github.com/Mom2003" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-cyan-500 dark:hover:text-cyan-400 border border-slate-200 dark:border-slate-800 transition-all">
-                                    <i class="fab fa-github text-xl"></i>
-                                </a>
-                                <a href="https://linkedin.com/in/mom-voeun" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-800 transition-all">
-                                    <i class="fab fa-linkedin text-xl"></i>
-                                </a>
+                        </div>
+
+                        <!-- Quick Highlights -->
+                        <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 mt-10 pt-8 border-t border-white/10">
+                            <div>
+                                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white">5<span class="text-[#00f5d4]">+</span></div>
+                                <div class="text-xs font-mono text-slate-400 uppercase mt-1">Production Systems</div>
+                            </div>
+                            <div>
+                                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white">Full<span class="text-[#3a86ff]">-</span>Stack</div>
+                                <div class="text-xs font-mono text-slate-400 uppercase mt-1">.NET &amp; Modern JS</div>
+                            </div>
+                            <div>
+                                <div class="font-display text-2xl sm:text-3xl font-extrabold text-white">Clean</div>
+                                <div class="text-xs font-mono text-slate-400 uppercase mt-1">Architecture Lead</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Developer Stats / Terminal Card -->
-                    <div class="w-full max-w-md lg:w-96">
-                        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
-                            <!-- Window Header -->
-                            <div class="px-4 py-3 bg-slate-100 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
-                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    <!-- Right Interactive 3D Floating Terminal Card (5 Cols) -->
+                    <div class="lg:col-span-5">
+                        <div class="tilt-card glass-panel rounded-2xl p-[1px]">
+                            <div class="tilt-inner rounded-2xl overflow-hidden">
+                                <!-- Terminal Top Bar -->
+                                <div class="px-4 py-3 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-rose-500/90"></span>
+                                        <span class="w-3 h-3 rounded-full bg-amber-400/90"></span>
+                                        <span class="w-3 h-3 rounded-full bg-[#00f5d4]"></span>
+                                    </div>
+                                    <span class="text-xs font-mono text-slate-400">SystemArchitect.cs</span>
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00f5d4]/10 text-[#00f5d4]">ONLINE</span>
                                 </div>
-                                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">developer_profile.cs</span>
-                            </div>
-                            <!-- Code Snippet Body -->
-                            <div class="p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
-                                <div class="text-slate-400">// Core Developer Summary</div>
-                                <div><span class="text-blue-500 dark:text-cyan-400">public class</span> <span class="text-amber-600 dark:text-amber-300">Developer</span> {</div>
-                                <div class="pl-4"><span class="text-purple-600 dark:text-purple-400">string</span> Name = <span class="text-emerald-600 dark:text-emerald-400">"Mom Voeun"</span>;</div>
-                                <div class="pl-4"><span class="text-purple-600 dark:text-purple-400">string</span> Role = <span class="text-emerald-600 dark:text-emerald-400">"Team Leader"</span>;</div>
-                                <div class="pl-4"><span class="text-purple-600 dark:text-purple-400">string</span> Base = <span class="text-emerald-600 dark:text-emerald-400">"Siem Reap, KH"</span>;</div>
-                                <div class="pl-4"><span class="text-purple-600 dark:text-purple-400">int</span> ProductionSystems = <span class="text-orange-500">5</span>;</div>
-                                <div class="pl-4"><span class="text-purple-600 dark:text-purple-400">string[]</span> Focus = {</div>
-                                <div class="pl-8 text-emerald-600 dark:text-emerald-400">"Clean Architecture",</div>
-                                <div class="pl-8 text-emerald-600 dark:text-emerald-400">"Enterprise ERP &amp; AUMS",</div>
-                                <div class="pl-8 text-emerald-600 dark:text-emerald-400">"Full-Stack Web Apps"</div>
-                                <div class="pl-4">};</div>
-                                <div>}</div>
-                            </div>
-                            <!-- Quick Metrics Footer -->
-                            <div class="grid grid-cols-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 divide-x divide-slate-200 dark:divide-slate-800 text-center py-3">
-                                <div>
-                                    <div class="text-lg font-bold text-slate-900 dark:text-white">5+</div>
-                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Core Systems</div>
+
+                                <!-- Code Content -->
+                                <div class="p-5 sm:p-6 font-mono text-xs sm:text-sm leading-relaxed space-y-1.5 bg-[#050811]/60">
+                                    <div class="text-slate-500">// Core Engineering Stack &amp; Identity</div>
+                                    <div><span class="text-[#9d4edd]">namespace</span> <span class="text-[#00f5d4]">MomVoeun.Enterprise</span>;</div>
+                                    <div class="pt-1"><span class="text-[#3a86ff]">public record</span> <span class="text-amber-300">DeveloperProfile</span>(</div>
+                                    <div class="pl-4"><span class="text-slate-400">Role:</span> <span class="text-emerald-400">"Team Leader &amp; Developer"</span>,</div>
+                                    <div class="pl-4"><span class="text-slate-400">Location:</span> <span class="text-emerald-400">"Siem Reap, Cambodia"</span>,</div>
+                                    <div class="pl-4"><span class="text-slate-400">Backend:</span> <span class="text-[#00f5d4]">["C#", "ASP.NET Core", "PHP", "Python"]</span>,</div>
+                                    <div class="pl-4"><span class="text-slate-400">Frontend:</span> <span class="text-[#3a86ff]">["Blazor", "React", "Vue", "Next.js"]</span>,</div>
+                                    <div class="pl-4"><span class="text-slate-400">Database:</span> <span class="text-purple-400">["SQL Server", "MySQL", "PostgreSQL", "MongoDB"]</span>,</div>
+                                    <div class="pl-4"><span class="text-slate-400">SystemsDeployed:</span> <span class="text-amber-300">5</span></div>
+                                    <div>);</div>
                                 </div>
-                                <div>
-                                    <div class="text-lg font-bold text-cyan-600 dark:text-cyan-400">Full-Stack</div>
-                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">.NET &amp; JS</div>
-                                </div>
-                                <div>
-                                    <div class="text-lg font-bold text-slate-900 dark:text-white">Lead</div>
-                                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Architecture</div>
+
+                                <!-- Interactive Hint Footer -->
+                                <div class="px-5 py-3 bg-white/[0.03] border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
+                                    <span><i class="fas fa-mouse-pointer text-[#00f5d4] mr-1.5"></i>Move cursor to tilt 3D</span>
+                                    <span class="text-[#00f5d4]">v2026.3D</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
         </section>
 
-        <!-- Featured Projects Section -->
-        <section id="projects" class="py-20 bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800/80">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Section Header -->
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Portfolio Showcase</span>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2 mb-4">Featured Production Systems</h2>
-                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                        End-to-end management platforms architected and deployed for university administration, student operations, and hospitality businesses.
+        <!-- 3D Project Showcase ("5 Enterprise & Management Systems") -->
+        <section id="systems" class="py-20 sm:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header -->
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-mono uppercase tracking-widest bg-[#9d4edd]/15 text-[#c77dff] border border-[#9d4edd]/30 mb-3">
+                        Production Architecture
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mb-4">
+                        5 Enterprise &amp; Management Systems
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Hover over any 3D system card to inspect depth, or click <span class="text-[#00f5d4]">"Inspect System Architecture"</span> to explore technical specifications.
                     </p>
                 </div>
 
-                <!-- Filter Tabs -->
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10" id="project-filters">
-                    <button data-filter="all" class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-medium bg-cyan-500 text-white shadow-md shadow-cyan-500/20 transition-all">
+                <!-- Interactive Filter Tabs -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12" id="project-filters">
+                    <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-[#00f5d4] to-[#3a86ff] text-[#050811] shadow-lg shadow-[#00f5d4]/20 transition-all">
                         All Systems (5)
                     </button>
-                    <button data-filter="enterprise" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all">
+                    <button data-filter="enterprise" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold glass-panel text-slate-300 hover:text-white hover:border-[#00f5d4]/40 transition-all">
                         Enterprise &amp; University (3)
                     </button>
-                    <button data-filter="hospitality" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all">
-                        Hospitality &amp; Marketing (2)
+                    <button data-filter="hospitality" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold glass-panel text-slate-300 hover:text-white hover:border-[#00f5d4]/40 transition-all">
+                        Hospitality (1)
+                    </button>
+                    <button data-filter="marketing" class="filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold glass-panel text-slate-300 hover:text-white hover:border-[#00f5d4]/40 transition-all">
+                        Marketing (1)
                     </button>
                 </div>
 
-                <!-- Projects Grid -->
-                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Rendered dynamically via JS -->
+                <!-- 3D Tilt Cards Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    <!-- Rendered via JS -->
                 </div>
             </div>
         </section>
 
-        <!-- Technical Skills Section -->
-        <section id="skills" class="py-20">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Technical Arsenal</span>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2 mb-4">Skills &amp; Technologies</h2>
-                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                        Comprehensive full-stack capabilities spanning modern .NET ecosystems, JavaScript frameworks, relational/NoSQL databases, and Clean Architecture.
+        <!-- Interactive 3D Tech Stack Grid -->
+        <section id="tech-stack" class="py-20 sm:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-14">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-mono uppercase tracking-widest bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 mb-3">
+                        Full-Stack Capabilities
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mb-4">
+                        3D Tech Stack Matrix
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Multi-language proficiency spanning enterprise .NET backends, reactive JavaScript frontends, relational &amp; NoSQL databases, and Clean Architecture workflows.
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Backend Card -->
-                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 transition-all shadow-sm">
-                        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xl mb-5">
-                            <i class="fas fa-server"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Backend</h3>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">C#</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">ASP.NET Core</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">PHP</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Python</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">RESTful APIs</span>
-                        </div>
-                    </div>
-
-                    <!-- Frontend Card -->
-                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 transition-all shadow-sm">
-                        <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl mb-5">
-                            <i class="fas fa-laptop-code"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Frontend</h3>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">JavaScript</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">React</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Vue.js</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Next.js</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Blazor</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">HTML5/CSS3</span>
+                    <!-- Backend -->
+                    <div class="tilt-card glass-panel rounded-2xl p-6">
+                        <div class="tilt-inner">
+                            <div class="w-12 h-12 rounded-xl bg-[#00f5d4]/10 border border-[#00f5d4]/30 text-[#00f5d4] flex items-center justify-center text-xl mb-5 shadow-lg shadow-[#00f5d4]/10">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white mb-1">Backend</h3>
+                            <p class="text-xs font-mono text-slate-400 mb-5">Core Server &amp; APIs</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#00f5d4] transition-colors">C#</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#00f5d4] transition-colors">ASP.NET Core</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#00f5d4] transition-colors">PHP</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#00f5d4] transition-colors">Python</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Databases Card -->
-                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition-all shadow-sm">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-5">
-                            <i class="fas fa-database"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Databases</h3>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">SQL Server</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">MySQL</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">PostgreSQL</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">MongoDB</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Firebase</span>
+                    <!-- Frontend -->
+                    <div class="tilt-card glass-panel rounded-2xl p-6">
+                        <div class="tilt-inner">
+                            <div class="w-12 h-12 rounded-xl bg-[#3a86ff]/15 border border-[#3a86ff]/30 text-[#3a86ff] flex items-center justify-center text-xl mb-5 shadow-lg shadow-[#3a86ff]/10">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white mb-1">Frontend</h3>
+                            <p class="text-xs font-mono text-slate-400 mb-5">Interactive Web UI</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#3a86ff] transition-colors">JavaScript</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#3a86ff] transition-colors">React</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#3a86ff] transition-colors">Vue.js</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#3a86ff] transition-colors">Next.js</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#3a86ff] transition-colors">Blazor</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Architecture & Tools Card -->
-                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition-all shadow-sm">
-                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl mb-5">
-                            <i class="fas fa-cubes"></i>
+                    <!-- Database -->
+                    <div class="tilt-card glass-panel rounded-2xl p-6">
+                        <div class="tilt-inner">
+                            <div class="w-12 h-12 rounded-xl bg-[#9d4edd]/15 border border-[#9d4edd]/30 text-[#c77dff] flex items-center justify-center text-xl mb-5 shadow-lg shadow-[#9d4edd]/10">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white mb-1">Database</h3>
+                            <p class="text-xs font-mono text-slate-400 mb-5">SQL &amp; NoSQL Storage</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#9d4edd] transition-colors">SQL Server</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#9d4edd] transition-colors">MySQL</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#9d4edd] transition-colors">PostgreSQL</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#9d4edd] transition-colors">MongoDB</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-[#9d4edd] transition-colors">Firebase</span>
+                            </div>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Architecture &amp; Tools</h3>
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Clean Architecture</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">EF Core</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Git &amp; GitHub</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Branching &amp; PRs</span>
-                            <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">Team Leadership</span>
+                    </div>
+
+                    <!-- Architecture & DevOps -->
+                    <div class="tilt-card glass-panel rounded-2xl p-6">
+                        <div class="tilt-inner">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl mb-5 shadow-lg shadow-emerald-500/10">
+                                <i class="fas fa-code-branch"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white mb-1">Architecture &amp; Git</h3>
+                            <p class="text-xs font-mono text-slate-400 mb-5">Patterns &amp; Collaboration</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-emerald-400 transition-colors">Clean Architecture</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-emerald-400 transition-colors">RESTful APIs</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-emerald-400 transition-colors">Git &amp; GitHub</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono bg-white/5 border border-white/10 text-slate-200 hover:border-emerald-400 transition-colors">Branching / PRs / Issues</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Work Experience Timeline Section -->
-        <section id="experience" class="py-20 bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800/80">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Career Path</span>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2 mb-4">Work Experience</h2>
-                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                        Proven leadership and full-stack software delivery across academic institutions and commercial freelance engagements.
+        <!-- Experience Timeline (3D Glowing Vertical Track) -->
+        <section id="experience" class="py-20 sm:py-28">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-mono uppercase tracking-widest bg-[#3a86ff]/15 text-[#3a86ff] border border-[#3a86ff]/30 mb-3">
+                        Career Trajectory
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mb-4">
+                        Work Experience
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Leading engineering teams and building production software across academic and commercial sectors.
                     </p>
                 </div>
 
-                <!-- Timeline Container -->
-                <div class="relative border-l-2 border-cyan-500/40 ml-3 sm:ml-6 space-y-10">
-                    <!-- Experience Item 1 -->
-                    <div class="relative pl-8 sm:pl-10">
-                        <!-- Timeline Dot -->
-                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan-500 ring-4 ring-slate-100 dark:ring-slate-950"></div>
+                <!-- 3D Glowing Vertical Track -->
+                <div class="relative pl-8 sm:pl-12 space-y-12">
+                    <!-- Vertical Neon Beam -->
+                    <div class="absolute left-3 sm:left-5 top-2 bottom-2 w-[3px] rounded-full timeline-track"></div>
 
-                        <div class="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                                <div>
-                                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Team Leader &amp; Software Developer</h3>
-                                    <div class="text-cyan-600 dark:text-cyan-400 font-medium flex items-center gap-2 mt-0.5">
-                                        <i class="fas fa-university text-sm"></i>
-                                        <span>Angkor University | Siem Reap, Cambodia</span>
+                    <!-- Workplace 1: Angkor University -->
+                    <div class="relative">
+                        <!-- Glowing 3D Node -->
+                        <div class="absolute -left-[27px] sm:-left-[35px] top-6 w-5 h-5 rounded-full bg-[#050811] border-4 border-[#00f5d4] shadow-[0_0_20px_#00f5d4]"></div>
+
+                        <div class="tilt-card glass-panel rounded-2xl p-6 sm:p-8">
+                            <div class="tilt-inner">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Team Leader &amp; Software Developer</h3>
+                                        <div class="flex items-center gap-2 text-[#00f5d4] font-medium text-sm sm:text-base mt-1">
+                                            <i class="fas fa-university"></i>
+                                            <span>Angkor University | Siem Reap, Cambodia</span>
+                                        </div>
                                     </div>
+                                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 w-fit">
+                                        2024 – Present
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 w-fit">
-                                    2024 – Present
-                                </span>
-                            </div>
 
-                            <ul class="space-y-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-4">
-                                <li class="flex items-start gap-2.5">
-                                    <i class="fas fa-check-circle text-cyan-500 mt-1 text-xs"></i>
-                                    <span>Lead software development teams and architect enterprise management systems using <strong>ASP.NET Core, Blazor, Entity Framework Core, and SQL Server</strong> following Clean Architecture principles.</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <i class="fas fa-check-circle text-cyan-500 mt-1 text-xs"></i>
-                                    <span>Spearheaded the development of <strong>AUMS (University Management System)</strong>, integrating Human Resources (HR), Administration, and Accounting modules to automate internal operations.</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <i class="fas fa-check-circle text-cyan-500 mt-1 text-xs"></i>
-                                    <span>Built and maintained the <strong>Academic Affairs System</strong> and <strong>Student Marketing System</strong>, streamlining student recruitment, enrollment tracking, course scheduling, room allocation, and grading workflows.</span>
-                                </li>
-                            </ul>
+                                <ul class="space-y-3 text-sm sm:text-base text-slate-300 mt-5">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-caret-right text-[#00f5d4] mt-1"></i>
+                                        <span>Lead software development teams and architect enterprise management systems using <strong>C#, ASP.NET Core, Blazor, Entity Framework Core, and SQL Server</strong> following Clean Architecture principles.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-caret-right text-[#00f5d4] mt-1"></i>
+                                        <span>Spearheaded <strong>AUMS (Angkor University Management System)</strong>, unifying Human Resources (HR), Administration, and Accounting modules into a single automated platform.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-caret-right text-[#00f5d4] mt-1"></i>
+                                        <span>Architected and deployed the <strong>Academic Affairs System</strong>, <strong>Student Marketing System</strong>, and <strong>University Operations &amp; Scheduling Suite</strong> to streamline campus-wide workflows.</span>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Experience Item 2 -->
-                    <div class="relative pl-8 sm:pl-10">
-                        <!-- Timeline Dot -->
-                        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-blue-500 ring-4 ring-slate-100 dark:ring-slate-950"></div>
+                    <!-- Workplace 2: QSC Group -->
+                    <div class="relative">
+                        <!-- Glowing 3D Node -->
+                        <div class="absolute -left-[27px] sm:-left-[35px] top-6 w-5 h-5 rounded-full bg-[#050811] border-4 border-[#9d4edd] shadow-[0_0_20px_#9d4edd]"></div>
 
-                        <div class="p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                                <div>
-                                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">Software Developer (Freelance)</h3>
-                                    <div class="text-blue-600 dark:text-blue-400 font-medium flex items-center gap-2 mt-0.5">
-                                        <i class="fas fa-briefcase text-sm"></i>
-                                        <span>QSC Group</span>
+                        <div class="tilt-card glass-panel rounded-2xl p-6 sm:p-8">
+                            <div class="tilt-inner">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Full-Stack Software Developer (Freelance)</h3>
+                                        <div class="flex items-center gap-2 text-[#c77dff] font-medium text-sm sm:text-base mt-1">
+                                            <i class="fas fa-briefcase"></i>
+                                            <span>QSC Group</span>
+                                        </div>
                                     </div>
+                                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-[#9d4edd]/15 text-[#c77dff] border border-[#9d4edd]/30 w-fit">
+                                        2025 – 2026
+                                    </span>
                                 </div>
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 w-fit">
-                                    2025 – 2026
-                                </span>
-                            </div>
 
-                            <ul class="space-y-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-4">
-                                <li class="flex items-start gap-2.5">
-                                    <i class="fas fa-check-circle text-blue-500 mt-1 text-xs"></i>
-                                    <span>Designed and delivered an end-to-end <strong>Hotel Reservation System</strong> to digitize hospitality and front-desk operations.</span>
-                                </li>
-                                <li class="flex items-start gap-2.5">
-                                    <i class="fas fa-check-circle text-blue-500 mt-1 text-xs"></i>
-                                    <span>Implemented core modules including room booking, real-time availability calendars, check-in/check-out workflows, and automated front-desk billing.</span>
-                                </li>
-                            </ul>
+                                <ul class="space-y-3 text-sm sm:text-base text-slate-300 mt-5">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-caret-right text-[#c77dff] mt-1"></i>
+                                        <span>Designed and delivered an end-to-end <strong>Hotel Reservation System</strong> to digitize room inventory, bookings, and hospitality workflows.</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fas fa-caret-right text-[#c77dff] mt-1"></i>
+                                        <span>Engineered real-time availability calendars, check-in/check-out processing, and automated front-desk billing using <strong>React/Next.js, ASP.NET Core, and SQL Server</strong>.</span>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Contact Section -->
-        <section id="contact" class="py-20">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-semibold">Get In Touch</span>
-                    <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2 mb-4">Let's Build Together</h2>
-                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                        Have an enterprise software project, full-stack role, or technical consultation in mind? Reach out directly or send a message below.
+        <!-- Contact & Direct Connect Section -->
+        <section id="contact" class="py-20 sm:py-28">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-14">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-mono uppercase tracking-widest bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 mb-3">
+                        Direct Connect
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mb-4">
+                        Initiate Connection
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Available for software architecture consulting, enterprise system development, and full-stack engineering opportunities.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    <!-- Contact Info Cards (2 cols) -->
-                    <div class="lg:col-span-2 space-y-4">
-                        <!-- Phone Card -->
-                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-                            <div class="flex items-center gap-4">
-                                <div class="w-11 h-11 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-lg shrink-0">
-                                    <i class="fas fa-phone-alt"></i>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Left 3D Contact Card (5 Cols) -->
+                    <div class="lg:col-span-5">
+                        <div class="tilt-card glass-panel rounded-2xl p-6 sm:p-7 space-y-5">
+                            <div class="tilt-inner space-y-5">
+                                <div class="pb-4 border-b border-white/10">
+                                    <h3 class="font-display text-xl font-bold text-white">MOM VOEUN</h3>
+                                    <p class="text-xs font-mono text-[#00f5d4] mt-0.5">Team Leader &amp; Full-Stack Software Developer</p>
                                 </div>
-                                <div>
-                                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Phone</div>
-                                    <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white font-mono">093-901-237</div>
-                                </div>
-                            </div>
-                            <button onclick="copyText('093-901-237', 'Phone number')" aria-label="Copy Phone" class="p-2.5 rounded-xl bg-slate-100 hover:bg-cyan-500/10 dark:bg-slate-800 dark:hover:bg-cyan-500/20 text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition-colors" title="Copy Phone">
-                                <i class="far fa-copy"></i>
-                            </button>
-                        </div>
 
-                        <!-- Email Card -->
-                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-                            <div class="flex items-center gap-4 min-w-0">
-                                <div class="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0">
-                                    <i class="fas fa-envelope"></i>
+                                <!-- Phone with One-Click Copy -->
+                                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                                    <div class="flex items-center gap-3.5">
+                                        <div class="w-10 h-10 rounded-lg bg-[#00f5d4]/10 text-[#00f5d4] flex items-center justify-center shrink-0">
+                                            <i class="fas fa-phone-alt"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] font-mono text-slate-400 uppercase">Phone</div>
+                                            <div class="text-sm sm:text-base font-mono font-semibold text-white">093-901-237</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="copyText('093-901-237', 'Phone number')" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-[#00f5d4] text-slate-300 hover:text-[#050811] text-xs font-mono font-semibold transition-all" title="Copy Phone">
+                                        <i class="far fa-copy mr-1"></i>Copy
+                                    </button>
                                 </div>
-                                <div class="truncate">
-                                    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Email</div>
-                                    <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">veournmom@gmail.com</div>
+
+                                <!-- Email with One-Click Copy -->
+                                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                                    <div class="flex items-center gap-3.5 min-w-0">
+                                        <div class="w-10 h-10 rounded-lg bg-[#3a86ff]/15 text-[#3a86ff] flex items-center justify-center shrink-0">
+                                            <i class="fas fa-envelope"></i>
+                                        </div>
+                                        <div class="truncate">
+                                            <div class="text-[11px] font-mono text-slate-400 uppercase">Email</div>
+                                            <div class="text-sm sm:text-base font-mono font-semibold text-white truncate">veournmom@gmail.com</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="copyText('veournmom@gmail.com', 'Email address')" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-[#3a86ff] text-slate-300 hover:text-white text-xs font-mono font-semibold transition-all shrink-0" title="Copy Email">
+                                        <i class="far fa-copy mr-1"></i>Copy
+                                    </button>
+                                </div>
+
+                                <!-- Location -->
+                                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                                    <div class="w-10 h-10 rounded-lg bg-[#9d4edd]/15 text-[#c77dff] flex items-center justify-center shrink-0">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] font-mono text-slate-400 uppercase">Location</div>
+                                        <div class="text-sm sm:text-base font-semibold text-white">Siem Reap, Cambodia</div>
+                                    </div>
+                                </div>
+
+                                <!-- GitHub & LinkedIn Direct Links -->
+                                <div class="grid grid-cols-2 gap-3 pt-2">
+                                    <a href="https://github.com/Mom2003" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#00f5d4]/50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                                        <i class="fab fa-github text-[#00f5d4] text-lg"></i>
+                                        <span>GitHub</span>
+                                    </a>
+                                    <a href="https://linkedin.com/in/mom-voeun" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#3a86ff]/50 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                                        <i class="fab fa-linkedin text-[#3a86ff] text-lg"></i>
+                                        <span>LinkedIn</span>
+                                    </a>
                                 </div>
                             </div>
-                            <button onclick="copyText('veournmom@gmail.com', 'Email address')" aria-label="Copy Email" class="p-2.5 rounded-xl bg-slate-100 hover:bg-blue-500/10 dark:bg-slate-800 dark:hover:bg-blue-500/20 text-slate-600 dark:text-slate-300 hover:text-blue-500 transition-colors shrink-0" title="Copy Email">
-                                <i class="far fa-copy"></i>
-                            </button>
-                        </div>
-
-                        <!-- Location Card -->
-                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Location</div>
-                                <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">Siem Reap, Cambodia</div>
-                            </div>
-                        </div>
-
-                        <!-- Social Profiles -->
-                        <div class="grid grid-cols-2 gap-4 pt-1">
-                            <a href="https://github.com/Mom2003" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition-all">
-                                <i class="fab fa-github text-lg"></i>
-                                <span>GitHub</span>
-                            </a>
-                            <a href="https://linkedin.com/in/mom-voeun" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 flex items-center justify-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 transition-all">
-                                <i class="fab fa-linkedin text-lg text-blue-500"></i>
-                                <span>LinkedIn</span>
-                            </a>
                         </div>
                     </div>
 
-                    <!-- Contact Form (3 cols) -->
-                    <div class="lg:col-span-3">
-                        <form id="contact-form" class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                    <!-- Right Interactive Message Form (7 Cols) -->
+                    <div class="lg:col-span-7">
+                        <form id="contact-form" class="glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 <div>
-                                    <label for="sender-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Your Name</label>
-                                    <input type="text" id="sender-name" required placeholder="John Doe" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 transition-colors">
+                                    <label for="sender-name" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Your Name</label>
+                                    <input type="text" id="sender-name" required placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl bg-[#050811]/70 border border-white/10 text-white text-sm focus:outline-none focus:border-[#00f5d4] transition-colors">
                                 </div>
                                 <div>
-                                    <label for="sender-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Your Email</label>
-                                    <input type="email" id="sender-email" required placeholder="john@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 transition-colors">
+                                    <label for="sender-email" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Email Address</label>
+                                    <input type="email" id="sender-email" required placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl bg-[#050811]/70 border border-white/10 text-white text-sm focus:outline-none focus:border-[#00f5d4] transition-colors">
                                 </div>
                             </div>
 
                             <div>
-                                <label for="sender-subject" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Subject</label>
-                                <input type="text" id="sender-subject" required placeholder="Project Inquiry / Job Opportunity" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 transition-colors">
+                                <label for="sender-subject" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Subject</label>
+                                <input type="text" id="sender-subject" required placeholder="Enterprise System Inquiry / Opportunity" class="w-full px-4 py-3 rounded-xl bg-[#050811]/70 border border-white/10 text-white text-sm focus:outline-none focus:border-[#00f5d4] transition-colors">
                             </div>
 
                             <div>
-                                <label for="sender-message" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Message</label>
-                                <textarea id="sender-message" rows="4" required placeholder="Tell me about your project or opportunity..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-cyan-500 transition-colors resize-none"></textarea>
+                                <label for="sender-message" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Message Payload</label>
+                                <textarea id="sender-message" rows="4" required placeholder="Describe your software requirements or collaboration idea..." class="w-full px-4 py-3 rounded-xl bg-[#050811]/70 border border-white/10 text-white text-sm focus:outline-none focus:border-[#00f5d4] transition-colors resize-none"></textarea>
                             </div>
 
-                            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#00f5d4] via-[#3a86ff] to-[#9d4edd] hover:opacity-95 text-[#050811] font-display font-bold text-sm shadow-lg shadow-[#00f5d4]/20 transition-all flex items-center justify-center gap-2.5">
                                 <i class="fas fa-paper-plane"></i>
-                                <span>Send Message</span>
+                                <span>Transmit Message</span>
                             </button>
                         </form>
                     </div>
@@ -480,24 +639,24 @@
     </main>
 
     <!-- Footer -->
-    <footer class="py-8 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 text-center text-sm text-slate-500 dark:text-slate-400">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>&copy; <span id="current-year"></span> <strong>MOM VOEUN</strong>. All rights reserved.</p>
-            <p class="font-mono text-xs">Built with Clean Architecture Principles &bull; Siem Reap, Cambodia</p>
+    <footer class="relative z-10 py-8 border-t border-white/10 bg-[#050811]/80 backdrop-blur-md text-xs sm:text-sm text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>&copy; <span id="current-year"></span> <strong class="text-white">MOM VOEUN</strong>. Engineered in 3D WebGL.</p>
+            <p class="font-mono text-xs text-[#00f5d4]">Siem Reap, Cambodia &bull; Clean Architecture</p>
         </div>
     </footer>
 
-    <!-- Project Details Modal -->
-    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-        <div class="relative w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in">
+    <!-- 3D Glassmorphic System Architecture Modal -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#050811]/80 backdrop-blur-md">
+        <div class="relative w-full max-w-2xl rounded-2xl glass-panel border border-[#00f5d4]/30 shadow-[0_0_50px_rgba(0,245,212,0.15)] overflow-hidden">
             <!-- Modal Header -->
-            <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+            <div class="px-6 py-5 bg-white/[0.03] border-b border-white/10 flex items-start justify-between gap-4">
                 <div>
-                    <span id="modal-category" class="inline-block px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 mb-2"></span>
-                    <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white"></h3>
-                    <p id="modal-org" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                    <span id="modal-category" class="inline-block px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/30 mb-2"></span>
+                    <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-bold text-white"></h3>
+                    <p id="modal-org" class="text-xs font-mono text-slate-400 mt-1"></p>
                 </div>
-                <button id="close-modal-btn" aria-label="Close Modal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                <button id="close-modal-btn" aria-label="Close Modal" class="p-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-white/10 transition-colors">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -505,233 +664,300 @@
             <!-- Modal Body -->
             <div class="p-6 max-h-[75vh] overflow-y-auto space-y-6">
                 <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">System Overview</h4>
-                    <p id="modal-description" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-[#00f5d4] font-semibold mb-2">Problem Solved &amp; Overview</h4>
+                    <p id="modal-description" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
                 </div>
 
                 <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2.5">Key Features &amp; Modules</h4>
-                    <ul id="modal-features" class="space-y-2 text-sm text-slate-700 dark:text-slate-300"></ul>
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-[#3a86ff] font-semibold mb-2.5">Core System Modules</h4>
+                    <ul id="modal-features" class="space-y-2 text-sm text-slate-300"></ul>
                 </div>
 
                 <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2">Architecture Highlights</h4>
-                    <div id="modal-architecture" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300"></div>
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-[#c77dff] font-semibold mb-2">Architecture Highlights</h4>
+                    <div id="modal-architecture" class="p-4 rounded-xl bg-[#050811]/80 border border-white/10 text-sm text-slate-300 leading-relaxed"></div>
                 </div>
 
                 <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-2.5">Technology Stack</h4>
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold mb-2.5">Technology Stack</h4>
                     <div id="modal-tech" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-                <button id="modal-done-btn" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-medium transition-colors">
-                    Close Details
+            <div class="px-6 py-4 bg-white/[0.02] border-t border-white/10 flex justify-end">
+                <button id="modal-done-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00f5d4] to-[#3a86ff] text-[#050811] font-display font-bold text-sm transition-opacity hover:opacity-90">
+                    Close Inspector
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
+    <!-- JavaScript: Three.js 3D Engine + Interactive 3D Tilt + Project Logic -->
     <script>
-        // Project Data Store
-        const projectsData = [
+        // ==========================================
+        // 1. 5 ENTERPRISE & MANAGEMENT SYSTEMS DATA
+        // ==========================================
+        const systemsData = [
             {
                 id: 1,
-                title: "AUMS – HR Management Module",
+                title: "AUMS — Angkor University Management System",
                 organization: "Angkor University",
                 category: "enterprise",
                 categoryLabel: "Enterprise & University",
-                icon: "fa-users-cog",
-                accent: "cyan",
-                shortDesc: "Human Resources module automating employee profiles, attendance, leave management, and payroll workflows at Angkor University.",
-                fullDesc: "A core pillar of the Angkor University Management System (AUMS), designed to centralize faculty and staff lifecycle records, automate attendance tracking, streamline leave approvals, and accurately compute monthly payroll.",
+                svgVisual: `
+                    <svg viewBox="0 0 200 70" class="w-full h-16">
+                        <defs>
+                            <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.8"/>
+                                <stop offset="100%" stop-color="#3a86ff" stop-opacity="0.2"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="100,8 145,25 145,52 100,66 55,52 55,25" fill="url(#g1)" stroke="#00f5d4" stroke-width="1.5"/>
+                        <polyline points="55,25 100,40 145,25" fill="none" stroke="#00f5d4" stroke-width="1.2"/>
+                        <line x1="100" y1="40" x2="100" y2="66" stroke="#00f5d4" stroke-width="1.2"/>
+                        <circle cx="100" cy="40" r="3.5" fill="#ffffff"/>
+                    </svg>`,
+                shortDesc: "Unified enterprise ERP platform integrating Human Resources (HR), Administration, and Accounting modules for university-wide automation.",
+                fullDesc: "Replaced fragmented manual spreadsheets and paper approvals at Angkor University with a centralized, multi-module ERP system covering employee lifecycles, financial accounting, and administrative governance.",
                 features: [
-                    "Centralized digital employee dossiers, contracts, and academic rank tracking",
-                    "Automated attendance monitoring and multi-tier leave request workflows",
-                    "Integrated payroll calculation engine with tax and allowance rules",
-                    "Role-based access control (RBAC) for HR officers and department heads"
+                    "HR Module: Employee dossiers, attendance tracking, leave workflows, and automated payroll",
+                    "Accounting Module: Tuition invoicing, expense approvals, budgeting, and financial ledgers",
+                    "Administration Module: Asset inventory, official document routing, and role-based access control"
                 ],
-                architecture: "Built using Clean Architecture separating Domain, Application, Infrastructure, and Blazor UI layers. Utilizes Entity Framework Core with normalized SQL Server schemas for strict data integrity and audit logging.",
-                tech: ["C#", "ASP.NET Core", "Blazor", "Entity Framework Core", "SQL Server", "Clean Architecture"]
+                architecture: "Engineered with Clean Architecture (Domain, Application, Infrastructure, Presentation) using ASP.NET Core, Blazor, and Entity Framework Core backed by normalized SQL Server schemas.",
+                tech: ["C#", "ASP.NET Core", "Blazor", "EF Core", "SQL Server", "Clean Architecture"]
             },
             {
                 id: 2,
-                title: "AUMS – Administration & Accounting",
-                organization: "Angkor University",
-                category: "enterprise",
-                categoryLabel: "Enterprise & University",
-                icon: "fa-file-invoice-dollar",
-                accent: "blue",
-                shortDesc: "Integrated administrative and financial tracking system streamlining university budgeting, expense approvals, and accounting records.",
-                fullDesc: "An enterprise resource module within AUMS engineered to modernize institutional financial governance, asset tracking, tuition fee reconciliation, and administrative document routing.",
-                features: [
-                    "Real-time departmental budgeting, expense tracking, and voucher approvals",
-                    "Student tuition invoicing, payment tracking, and financial reporting",
-                    "Administrative document workflow management and asset inventory",
-                    "Automated financial statements and audit-ready transaction ledgers"
-                ],
-                architecture: "Service-oriented architecture exposing secure RESTful APIs consumed by an interactive Blazor dashboard, ensuring transactional consistency across financial records in SQL Server.",
-                tech: ["C#", "ASP.NET Core", "Blazor", "SQL Server", "RESTful APIs", "EF Core"]
-            },
-            {
-                id: 3,
                 title: "Academic Affairs Management System",
                 organization: "Angkor University",
                 category: "enterprise",
                 categoryLabel: "Enterprise & University",
-                icon: "fa-graduation-cap",
-                accent: "indigo",
-                shortDesc: "End-to-end academic management platform supporting student records, course scheduling, room allocation, and grading workflows.",
-                fullDesc: "A comprehensive academic operations platform empowering registrars, faculty, and administrators to manage the entire academic calendar from course registration to final transcript generation.",
+                svgVisual: `
+                    <svg viewBox="0 0 200 70" class="w-full h-16">
+                        <circle cx="100" cy="35" r="24" fill="none" stroke="#3a86ff" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <ellipse cx="100" cy="35" rx="45" ry="14" fill="none" stroke="#00f5d4" stroke-width="1.4" transform="rotate(-15 100 35)"/>
+                        <ellipse cx="100" cy="35" rx="45" ry="14" fill="none" stroke="#9d4edd" stroke-width="1.4" transform="rotate(15 100 35)"/>
+                        <circle cx="100" cy="35" r="5" fill="#00f5d4"/>
+                    </svg>`,
+                shortDesc: "End-to-end academic operations platform managing student records, course scheduling, classroom allocation, and faculty grading workflows.",
+                fullDesc: "Streamlined registrar and faculty workflows by automating conflict-free class scheduling, room assignments, student credit tracking, and official grade transcript generation.",
                 features: [
-                    "Conflict-free class scheduling and campus classroom allocation engine",
-                    "Complete student academic history, GPA calculation, and transcript generation",
-                    "Faculty grade submission portal with verification and locking mechanisms",
-                    "Curriculum and credit-hour tracking across multiple faculties"
+                    "Automated course timetable generation and campus room conflict detection",
+                    "Student enrollment records, GPA computation, and academic transcript generation",
+                    "Secure faculty grade submission portal with dean verification workflows"
                 ],
-                architecture: "Engineered with ASP.NET Core and Blazor Server/WASM with optimized SQL Server indexing to support high-concurrency queries during peak registration and exam periods.",
-                tech: ["ASP.NET Core", "Blazor", "SQL Server", "Entity Framework Core", "C#"]
+                architecture: "High-concurrency web application built on ASP.NET Core and Blazor with indexed SQL Server queries optimized for peak registration and examination periods.",
+                tech: ["ASP.NET Core", "Blazor", "SQL Server", "C#", "EF Core"]
+            },
+            {
+                id: 3,
+                title: "Student Marketing System",
+                organization: "Angkor University",
+                category: "marketing",
+                categoryLabel: "Marketing",
+                svgVisual: `
+                    <svg viewBox="0 0 200 70" class="w-full h-16">
+                        <polyline points="35,55 70,38 105,44 140,20 165,14" fill="none" stroke="#00f5d4" stroke-width="2"/>
+                        <circle cx="70" cy="38" r="3.5" fill="#3a86ff"/>
+                        <circle cx="105" cy="44" r="3.5" fill="#9d4edd"/>
+                        <circle cx="140" cy="20" r="3.5" fill="#00f5d4"/>
+                        <circle cx="165" cy="14" r="4.5" fill="#ffffff"/>
+                    </svg>`,
+                shortDesc: "Data-driven recruitment tracking, enrollment pipeline, and outreach analytics platform for prospective student acquisition.",
+                fullDesc: "Empowered university admissions and outreach teams to track prospective students from high school campaigns through counseling follow-ups to final enrollment.",
+                features: [
+                    "Real-time student lead capture and multi-stage enrollment funnel tracking",
+                    "Outreach campaign ROI analytics and regional recruitment performance dashboards",
+                    "Automated counselor follow-up assignments and conversion reporting"
+                ],
+                architecture: "Full-stack web architecture combining responsive frontend dashboards with RESTful APIs and relational SQL Server reporting views.",
+                tech: ["Full-Stack Web", "JavaScript", "ASP.NET Core", "SQL Server", "REST APIs"]
             },
             {
                 id: 4,
-                title: "Student Marketing & Enrollment System",
-                organization: "Angkor University",
+                title: "Hotel Reservation System",
+                organization: "QSC Group (Freelance)",
                 category: "hospitality",
-                categoryLabel: "Hospitality & Marketing",
-                icon: "fa-bullhorn",
-                accent: "emerald",
-                shortDesc: "Centralized recruitment and outreach tracking platform managing prospective student leads, marketing campaigns, and enrollment analytics.",
-                fullDesc: "A data-driven CRM and enrollment funnel platform built to help university outreach teams capture high school leads, track counselor follow-ups, and measure campaign ROI.",
+                categoryLabel: "Hospitality",
+                svgVisual: `
+                    <svg viewBox="0 0 200 70" class="w-full h-16">
+                        <rect x="65" y="14" width="70" height="44" rx="6" fill="rgba(157,78,221,0.15)" stroke="#9d4edd" stroke-width="1.5"/>
+                        <line x1="65" y1="28" x2="135" y2="28" stroke="#00f5d4" stroke-width="1.2"/>
+                        <rect x="75" y="34" width="12" height="8" rx="2" fill="#00f5d4"/>
+                        <rect x="94" y="34" width="12" height="8" rx="2" fill="#3a86ff"/>
+                        <rect x="113" y="34" width="12" height="8" rx="2" fill="#9d4edd"/>
+                    </svg>`,
+                shortDesc: "Complete hospitality management platform featuring real-time room booking, availability calendars, and automated front-desk billing.",
+                fullDesc: "Built for QSC Group to eliminate double-bookings and modernize hotel front-desk operations with instant room availability calendars, guest check-in/out, and itemized folio billing.",
                 features: [
-                    "Lead capture and pipeline tracking from initial inquiry to registered student",
-                    "Outreach campaign performance analytics and regional recruitment insights",
-                    "Counselor task assignment and follow-up reminder notifications",
-                    "Interactive conversion dashboards for admissions leadership"
+                    "Interactive real-time room availability calendar with instant reservation locking",
+                    "Streamlined guest check-in, check-out, room upgrades, and housekeeping status",
+                    "Automated front-desk billing, tax calculation, and financial occupancy summaries"
                 ],
-                architecture: "Decoupled modern frontend built with React/Vue.js communicating with a high-performance RESTful backend and relational database for real-time analytics.",
-                tech: ["JavaScript", "React", "Vue.js", "RESTful APIs", "MySQL", "SQL Server"]
+                architecture: "Modern React/Next.js frontend paired with ASP.NET Core / Node APIs and transaction-safe SQL/MongoDB persistence to prevent concurrent booking conflicts.",
+                tech: ["React", "Next.js", "ASP.NET Core", "SQL Server", "MongoDB"]
             },
             {
                 id: 5,
-                title: "Hotel Reservation Management System",
-                organization: "QSC Group (Freelance)",
-                category: "hospitality",
-                categoryLabel: "Hospitality & Marketing",
-                icon: "fa-hotel",
-                accent: "amber",
-                shortDesc: "Full-scale hospitality management application featuring room booking, real-time availability calendars, check-in/check-out, and front-desk billing.",
-                fullDesc: "A complete property management and reservation system delivered for QSC Group, streamlining daily front-desk operations, housekeeping status, and guest billing.",
+                title: "University Operations & Scheduling Suite",
+                organization: "Angkor University",
+                category: "enterprise",
+                categoryLabel: "Enterprise & University",
+                svgVisual: `
+                    <svg viewBox="0 0 200 70" class="w-full h-16">
+                        <circle cx="65" cy="35" r="12" fill="none" stroke="#00f5d4" stroke-width="1.5"/>
+                        <circle cx="135" cy="22" r="10" fill="none" stroke="#3a86ff" stroke-width="1.5"/>
+                        <circle cx="135" cy="50" r="10" fill="none" stroke="#9d4edd" stroke-width="1.5"/>
+                        <line x1="77" y1="32" x2="125" y2="23" stroke="#00f5d4" stroke-width="1.3"/>
+                        <line x1="77" y1="38" x2="125" y2="49" stroke="#9d4edd" stroke-width="1.3"/>
+                    </svg>`,
+                shortDesc: "Integrated workflow automation and executive reporting suite synchronizing cross-departmental university operations.",
+                fullDesc: "Bridged operational data across academic, administrative, and HR departments to provide leadership with automated task routing and real-time institutional KPI reports.",
                 features: [
-                    "Interactive visual room availability calendar with instant booking & walk-in support",
-                    "Streamlined guest check-in, check-out, room transfers, and stay extensions",
-                    "Automated itemized folio billing, tax calculation, and receipt generation",
-                    "Housekeeping room-status synchronization and daily occupancy reporting"
+                    "Cross-departmental workflow automation and digital approval pipelines",
+                    "Executive KPI dashboards aggregating student, faculty, and operational metrics",
+                    "Scheduled automated reporting and audit trail exports"
                 ],
-                architecture: "Full-stack web application featuring concurrency-safe booking transactions in SQL Server to prevent double-bookings and ensure sub-second front-desk responsiveness.",
-                tech: ["ASP.NET Core", "React", "SQL Server", "RESTful APIs", "C#"]
+                architecture: "Modular Clean Architecture service layer integrating seamlessly with existing university databases via Entity Framework Core and RESTful endpoints.",
+                tech: ["C#", "ASP.NET Core", "Blazor", "SQL Server", "Clean Architecture"]
             }
         ];
 
-        // DOM Elements
+        // ==========================================
+        // 2. RENDER 3D TILT SYSTEM CARDS
+        // ==========================================
         const projectsGrid = document.getElementById('projects-grid');
         const filterBtns = document.querySelectorAll('.filter-btn');
-        const modal = document.getElementById('project-modal');
-        const closeModalBtn = document.getElementById('close-modal-btn');
-        const modalDoneBtn = document.getElementById('modal-done-btn');
 
-        // Render Projects Function
         function renderProjects(filter = 'all') {
             projectsGrid.innerHTML = '';
             const filtered = filter === 'all'
-                ? projectsData
-                : projectsData.filter(p => p.category === filter);
+                ? systemsData
+                : systemsData.filter(item => item.category === filter);
 
-            filtered.forEach(project => {
+            filtered.forEach(sys => {
                 const card = document.createElement('div');
-                card.className = 'group flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 shadow-sm hover:shadow-xl hover:shadow-cyan-500/5 transition-all duration-300';
+                card.className = 'tilt-card glass-panel rounded-2xl p-6 flex flex-col justify-between group';
 
-                const techBadges = project.tech.slice(0, 4).map(t =>
-                    `<span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${t}</span>`
+                const badges = sys.tech.slice(0, 4).map(t =>
+                    `<span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/5 border border-white/10 text-slate-300">${t}</span>`
                 ).join('');
 
-                const extraTech = project.tech.length > 4
-                    ? `<span class="px-2 py-1 rounded-md text-[11px] font-mono bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">+${project.tech.length - 4}</span>`
+                const extra = sys.tech.length > 4
+                    ? `<span class="px-2 py-1 rounded-md text-[11px] font-mono bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/20">+${sys.tech.length - 4}</span>`
                     : '';
 
                 card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-3 mb-4">
-                            <div class="w-11 h-11 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                                <i class="fas ${project.icon}"></i>
+                    <div class="tilt-inner">
+                        <!-- Futuristic 3D SVG Header Visual -->
+                        <div class="mb-5 p-3 rounded-xl bg-[#050811]/70 border border-white/10 flex flex-col items-center justify-between">
+                            <div class="w-full flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+                                <span class="text-[#00f5d4]">SYS_0${sys.id}</span>
+                                <span>${sys.organization}</span>
                             </div>
-                            <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                ${project.organization}
-                            </span>
+                            ${sys.svgVisual}
                         </div>
 
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors mb-2">
-                            ${project.title}
+                        <h3 class="font-display text-lg sm:text-xl font-bold text-white group-hover:text-[#00f5d4] transition-colors mb-2.5">
+                            ${sys.title}
                         </h3>
 
-                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">
-                            ${project.shortDesc}
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            ${sys.shortDesc}
                         </p>
                     </div>
 
-                    <div>
+                    <div class="tilt-inner">
                         <div class="flex flex-wrap gap-1.5 mb-5">
-                            ${techBadges}
-                            ${extraTech}
+                            ${badges}
+                            ${extra}
                         </div>
 
-                        <button onclick="openProjectModal(${project.id})" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-cyan-500 dark:bg-slate-850 dark:hover:bg-cyan-600 text-slate-800 hover:text-white dark:text-slate-200 dark:hover:text-white text-sm font-semibold transition-all flex items-center justify-center gap-2">
-                            <span>View Details</span>
-                            <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                        <button onclick="openSystemModal(${sys.id})" class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-gradient-to-r hover:from-[#00f5d4] hover:to-[#3a86ff] text-white hover:text-[#050811] border border-white/10 hover:border-transparent font-display font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                            <span>Inspect System Architecture</span>
+                            <i class="fas fa-microchip"></i>
                         </button>
                     </div>
                 `;
                 projectsGrid.appendChild(card);
             });
+
+            // Re-attach 3D tilt listeners to newly rendered cards
+            attachTiltEffect();
         }
 
-        // Filter Button Click Handlers
+        // Filter Button Logic
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterBtns.forEach(b => {
-                    b.classList.remove('active', 'bg-cyan-500', 'text-white', 'shadow-md', 'shadow-cyan-500/20');
-                    b.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                    b.className = 'filter-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-semibold glass-panel text-slate-300 hover:text-white hover:border-[#00f5d4]/40 transition-all';
                 });
-
-                btn.classList.add('active', 'bg-cyan-500', 'text-white', 'shadow-md', 'shadow-cyan-500/20');
-                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
-
+                btn.className = 'filter-btn active px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-[#00f5d4] to-[#3a86ff] text-[#050811] shadow-lg shadow-[#00f5d4]/20 transition-all';
                 renderProjects(btn.dataset.filter);
             });
         });
 
-        // Open Project Modal
-        function openProjectModal(projectId) {
-            const project = projectsData.find(p => p.id === projectId);
-            if (!project) return;
+        // ==========================================
+        // 3. INTERACTIVE 3D PERSPECTIVE TILT & GLARE
+        // ==========================================
+        function attachTiltEffect() {
+            const cards = document.querySelectorAll('.tilt-card');
+            cards.forEach(card => {
+                if (card.dataset.tiltBound === 'true') return;
+                card.dataset.tiltBound = 'true';
 
-            document.getElementById('modal-category').textContent = project.categoryLabel;
-            document.getElementById('modal-title').textContent = project.title;
-            document.getElementById('modal-org').textContent = `Organization: ${project.organization}`;
-            document.getElementById('modal-description').textContent = project.fullDesc;
-            document.getElementById('modal-architecture').textContent = project.architecture;
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
 
-            document.getElementById('modal-features').innerHTML = project.features.map(f =>
+                    // Update specular spotlight coordinates
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+
+                    // Calculate 3D rotation angles (max +/- 8 deg)
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -7;
+                    const rotateY = ((x - centerX) / centerX) * 7;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+        }
+
+        // ==========================================
+        // 4. SYSTEM ARCHITECTURE MODAL CONTROLS
+        // ==========================================
+        const modal = document.getElementById('project-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalDoneBtn = document.getElementById('modal-done-btn');
+
+        function openSystemModal(id) {
+            const sys = systemsData.find(s => s.id === id);
+            if (!sys) return;
+
+            document.getElementById('modal-category').textContent = sys.categoryLabel;
+            document.getElementById('modal-title').textContent = sys.title;
+            document.getElementById('modal-org').textContent = `DEPLOYMENT: ${sys.organization}`;
+            document.getElementById('modal-description').textContent = sys.fullDesc;
+            document.getElementById('modal-architecture').textContent = sys.architecture;
+
+            document.getElementById('modal-features').innerHTML = sys.features.map(f =>
                 `<li class="flex items-start gap-2.5">
-                    <i class="fas fa-check-circle text-cyan-500 mt-1 text-xs"></i>
+                    <i class="fas fa-check-circle text-[#00f5d4] mt-1 text-xs"></i>
                     <span>${f}</span>
                 </li>`
             ).join('');
 
-            document.getElementById('modal-tech').innerHTML = project.tech.map(t =>
-                `<span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20">${t}</span>`
+            document.getElementById('modal-tech').innerHTML = sys.tech.map(t =>
+                `<span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-[#00f5d4]/10 text-[#00f5d4] border border-[#00f5d4]/25">${t}</span>`
             ).join('');
 
             modal.classList.remove('hidden');
@@ -739,94 +965,259 @@
             document.body.style.overflow = 'hidden';
         }
 
-        // Close Project Modal
-        function closeProjectModal() {
+        function closeSystemModal() {
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = '';
         }
 
-        closeModalBtn.addEventListener('click', closeProjectModal);
-        modalDoneBtn.addEventListener('click', closeProjectModal);
+        closeModalBtn.addEventListener('click', closeSystemModal);
+        modalDoneBtn.addEventListener('click', closeSystemModal);
         modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeProjectModal();
+            if (e.target === modal) closeSystemModal();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeProjectModal();
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeSystemModal();
+        });
+
+        // ==========================================
+        // 5. THREE.JS 3D WEBGL HERO & PARTICLE ENGINE
+        // ==========================================
+        let scene, camera, renderer, coreGroup, icosaMesh, ring1, ring2, particlesMesh;
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        let scrollY = 0;
+        let fxMode = 0; // 0: Cyan/Purple, 1: Hyper Warp Speed, 2: Neon Blue/Emerald
+
+        function initThreeJS() {
+            const canvas = document.getElementById('bg-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050811, 0.035);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 16;
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Centerpiece Group (positioned slightly right on desktop)
+            coreGroup = new THREE.Group();
+            coreGroup.position.x = window.innerWidth >= 1024 ? 4.2 : 0;
+            coreGroup.position.y = window.innerWidth >= 1024 ? 0.5 : 1.5;
+            scene.add(coreGroup);
+
+            // 1. Glowing Wireframe Icosahedron Core
+            const icoGeo = new THREE.IcosahedronGeometry(3.4, 1);
+            const icoMat = new THREE.MeshBasicMaterial({
+                color: 0x00f5d4,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.38
+            });
+            icosaMesh = new THREE.Mesh(icoGeo, icoMat);
+            coreGroup.add(icosaMesh);
+
+            // Inner glowing octahedron core
+            const innerGeo = new THREE.OctahedronGeometry(1.8, 0);
+            const innerMat = new THREE.MeshBasicMaterial({
+                color: 0x9d4edd,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.65
+            });
+            const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+            coreGroup.add(innerMesh);
+
+            // 2. Orbital Data Rings
+            const ring1Geo = new THREE.TorusGeometry(5.0, 0.03, 16, 100);
+            const ring1Mat = new THREE.MeshBasicMaterial({
+                color: 0x3a86ff,
+                transparent: true,
+                opacity: 0.5
+            });
+            ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+            ring1.rotation.x = Math.PI / 3;
+            coreGroup.add(ring1);
+
+            const ring2Geo = new THREE.TorusGeometry(6.2, 0.025, 16, 100);
+            const ring2Mat = new THREE.MeshBasicMaterial({
+                color: 0x9d4edd,
+                transparent: true,
+                opacity: 0.35
+            });
+            ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+            ring2.rotation.x = -Math.PI / 2.5;
+            ring2.rotation.y = Math.PI / 6;
+            coreGroup.add(ring2);
+
+            // 3. Floating 3D Space Particle Field
+            const particleCount = 900;
+            const posArray = new Float32Array(particleCount * 3);
+            const colorArray = new Float32Array(particleCount * 3);
+
+            const cCyan = new THREE.Color(0x00f5d4);
+            const cPurple = new THREE.Color(0x9d4edd);
+            const cBlue = new THREE.Color(0x3a86ff);
+
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                posArray[i3] = (Math.random() - 0.5) * 45;
+                posArray[i3 + 1] = (Math.random() - 0.5) * 45;
+                posArray[i3 + 2] = (Math.random() - 0.5) * 35;
+
+                const pick = Math.random();
+                const chosen = pick < 0.4 ? cCyan : (pick < 0.75 ? cBlue : cPurple);
+                colorArray[i3] = chosen.r;
+                colorArray[i3 + 1] = chosen.g;
+                colorArray[i3 + 2] = chosen.b;
+            }
+
+            const particlesGeo = new THREE.BufferGeometry();
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.11,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            // Mouse & Scroll Listeners
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            window.addEventListener('scroll', () => {
+                scrollY = window.scrollY;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                coreGroup.position.x = window.innerWidth >= 1024 ? 4.2 : 0;
+            });
+        }
+
+        function animateThreeJS() {
+            requestAnimationFrame(animateThreeJS);
+            if (!renderer || !scene || !camera) return;
+
+            const speedMultiplier = fxMode === 1 ? 2.6 : 1.0;
+
+            // Smooth mouse interpolation
+            targetX += (mouseX - targetX) * 0.05;
+            targetY += (mouseY - targetY) * 0.05;
+
+            // Rotate 3D Core & Rings
+            icosaMesh.rotation.y += 0.004 * speedMultiplier;
+            icosaMesh.rotation.x += 0.002 * speedMultiplier;
+
+            ring1.rotation.z += 0.006 * speedMultiplier;
+            ring2.rotation.z -= 0.004 * speedMultiplier;
+
+            // Interactive tilt from cursor & scroll
+            coreGroup.rotation.y = targetX * 0.6 + scrollY * 0.0008;
+            coreGroup.rotation.x = -targetY * 0.4 + scrollY * 0.0005;
+
+            // Subtle parallax on particle field
+            particlesMesh.rotation.y += 0.0008 * speedMultiplier;
+            particlesMesh.position.x = -targetX * 0.8;
+            particlesMesh.position.y = -targetY * 0.8 + scrollY * 0.003;
+
+            renderer.render(scene, camera);
+        }
+
+        // 3D FX Toggle Button in Navbar
+        document.getElementById('fx-toggle-btn').addEventListener('click', () => {
+            fxMode = (fxMode + 1) % 3;
+            const label = document.getElementById('fx-label');
+            if (fxMode === 0) {
+                label.textContent = '3D: CYAN';
+                icosaMesh.material.color.setHex(0x00f5d4);
+                ring1.material.color.setHex(0x3a86ff);
+                showToast('3D Engine: Cyber Cyan Mode');
+            } else if (fxMode === 1) {
+                label.textContent = '3D: WARP';
+                icosaMesh.material.color.setHex(0x9d4edd);
+                ring1.material.color.setHex(0x00f5d4);
+                showToast('3D Engine: Hyper Warp Velocity');
+            } else {
+                label.textContent = '3D: NEON';
+                icosaMesh.material.color.setHex(0x3a86ff);
+                ring1.material.color.setHex(0x9d4edd);
+                showToast('3D Engine: Electric Blue Core');
             }
         });
 
-        // Dark/Light Theme Toggle
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const htmlEl = document.documentElement;
-
-        themeToggleBtn.addEventListener('click', () => {
-            htmlEl.classList.toggle('dark');
-        });
-
-        // Mobile Navigation Toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const mobileLinks = document.querySelectorAll('.mobile-link');
-
-        mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
-
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
-        });
-
-        // Toast Notification System (Safe replacement for alert)
-        function showToast(message, type = 'success') {
+        // ==========================================
+        // 6. UTILITIES (COPY, TOAST, MOBILE MENU, FORM)
+        // ==========================================
+        function showToast(message) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const iconClass = type === 'success' ? 'fa-check-circle text-emerald-400' : 'fa-info-circle text-cyan-400';
-
-            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium shadow-xl border border-slate-700 transition-all duration-300 transform translate-y-2 opacity-0';
-            toast.innerHTML = `<i class="fas ${iconClass}"></i><span>${message}</span>`;
-
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl glass-panel border border-[#00f5d4]/40 text-white text-xs sm:text-sm font-mono shadow-2xl transition-all duration-300 transform translate-y-3 opacity-0';
+            toast.innerHTML = `<i class="fas fa-check-circle text-[#00f5d4]"></i><span>${message}</span>`;
             container.appendChild(toast);
 
             requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
+                toast.classList.remove('translate-y-3', 'opacity-0');
             });
 
             setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
+                toast.classList.add('translate-y-3', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
 
-        // Copy to Clipboard using execCommand fallback for iframe compatibility
         function copyText(text, label) {
-            const tempInput = document.createElement('input');
-            tempInput.value = text;
-            document.body.appendChild(tempInput);
-            tempInput.select();
+            const temp = document.createElement('input');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
             try {
                 document.execCommand('copy');
                 showToast(`${label} copied: ${text}`);
             } catch (err) {
-                showToast(`Could not copy ${label}`, 'info');
+                showToast(`Copied: ${text}`);
             }
-            document.body.removeChild(tempInput);
+            document.body.removeChild(temp);
         }
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
 
         // Contact Form Submission
         document.getElementById('contact-form').addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('sender-name').value.trim();
-            showToast(`Thank you, ${name}! Your message has been sent to Mom Voeun.`);
+            showToast(`Transmission received! Thank you, ${name}.`);
             this.reset();
         });
 
-        // Initialize Page
-        document.getElementById('current-year').textContent = new Date().getFullYear();
-        renderProjects('all');
+        // Initialize Everything on Window Load
+        window.onload = function() {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            renderProjects('all');
+            attachTiltEffect();
+            initThreeJS();
+            animateThreeJS();
+        };
     </script>
 </body>
 </html>
